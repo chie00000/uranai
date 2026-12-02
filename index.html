@@ -107,6 +107,40 @@ input[type=date] {
 .maya-box-lbl { font-size:9px; color:var(--muted); margin-bottom:4px; }
 .maya-kin { font-size:22px; font-weight:700; }
 .maya-sign { font-size:11px; }
+.isou-box {
+  margin-top:10px; padding:10px 12px; border-radius:8px;
+  background:var(--surface); border:1px solid #43E97B33;
+}
+.isou-head { margin-bottom:6px; }
+.isou-lbl { font-size:10px; color:var(--muted); }
+.isou-name { font-family:'Noto Serif JP',serif; font-size:16px; font-weight:700; color:#43E97B; margin-bottom:4px; }
+.isou-detail { font-size:11px; font-weight:600; color:var(--muted); margin-left:4px; }
+.isou-desc { font-size:11px; line-height:1.6; color:var(--text); }
+.isou-none { font-size:12px; color:var(--text); }
+.isou-foot { margin-top:8px; font-size:9.5px; line-height:1.6; color:var(--muted); }
+.seizu-lbl { font-size:11px; color:var(--muted); margin-bottom:6px; }
+.seizu { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:6px; }
+.seizu-cell {
+  background:var(--surface); border-radius:8px; padding:7px 4px; text-align:center;
+  border:1px solid transparent;
+}
+.seizu-empty { background:transparent; }
+.seizu-center { border-color:#43E97B88; background:#43E97B14; }
+.seizu-pos { font-size:9px; color:var(--muted); margin-bottom:2px; }
+.seizu-star { font-family:'Noto Serif JP',serif; font-size:13px; font-weight:700; }
+.seizu-center .seizu-star { color:#43E97B; }
+.seizu-jucho .seizu-star { color:#B8B8D0; font-weight:600; }
+.seizu-today { border:1.5px dashed #43E97B; }
+.seizu-center.seizu-today { border-style:dashed; }
+.link-box { margin-top:8px; padding:8px 10px; border-radius:8px; background:#43E97B12; border-left:3px solid #43E97B; }
+.link-new { background:#F7971E12; border-left-color:#F7971E; }
+.link-near { background:#56CCF212; border-left-color:#56CCF2; }
+.link-title { font-size:12px; font-weight:700; margin-bottom:3px; }
+.link-text { font-size:11px; line-height:1.6; }
+.link-foot { margin-top:5px; font-size:9.5px; line-height:1.5; color:var(--muted); }
+.seizu-note { font-size:9.5px; line-height:1.6; color:var(--muted); margin-bottom:10px; }
+.tenchu-on { border-color:#F7971E66; }
+.tenchu-name { color:#F7971E; }
 .footer { text-align:center; padding:14px 0; color:var(--muted); font-size:10px; line-height:1.6; }
 .loading { text-align:center; padding:60px 0; color:var(--muted); }
 .loading-icon { font-size:30px; margin-bottom:12px; animation:spin 3s linear infinite; }
@@ -150,14 +184,16 @@ const SHICHU_FIXED = {
 };
 
 // 算命学 星（確定値）
+// 陽占：人体星図（命式の画像と一致。日干 己から計算しても同じ）
+// 見る人から見た配置：左＝右手（西）、右＝左手（東）
 const SANMEI_FIXED = {
-  main:  "調舒星",   // 日干の主星
-  yojin: "玉堂星",   // 守護神
-  stars: {           // 命式の星一覧
-    nen:  { top:"天恍星", mid:"石門星", bot:["石門星","司禄星"] },
-    tsuki:{ top:"調舒星", mid:"調舒星", bot:["車騎星","禄存星"] },
-    hi:   { top:"天将星", mid:"調舒星", bot:["石門星","禄存星"] },
-  }
+  center: "石門星", // 中心星（胸）＝ 日干 己 × 月支 辰の蔵干 戊
+  chart: [
+    [ null,                               {pos:"頭",   star:"調舒星", src:"己×年干 庚"},   {pos:"初年", star:"天恍星", src:"己×年支 申", jucho:true} ],
+    [ {pos:"右手", star:"玉堂星", src:"己×日支 巳の蔵干 丙"}, {pos:"胸（中心）", star:"石門星", src:"己×月支 辰の蔵干 戊", center:true}, {pos:"左手", star:"調舒星", src:"己×年支 申の蔵干 庚"} ],
+    [ {pos:"晩年", star:"天将星", src:"己×日支 巳", jucho:true}, {pos:"腹",   star:"調舒星", src:"己×月干 庚"},   {pos:"中年", star:"天堂星", src:"己×月支 辰", jucho:true} ],
+  ],
+  centerDesc: "守備本能の星。仲間・協調・横のつながりがキーワード。上下より対等な関係を好み、人の輪の中で力を発揮する。いろんな人を受け入れてまとめる、集団の中のリーダー役にもなりやすい。",
 };
 
 // マヤ暦 誕生KIN（確定値）
@@ -246,8 +282,55 @@ const TWELVE_FORTUNES = ["長生","沐浴","冠帯","建禄","帝旺","衰","病
 const FORTUNE_SCORES  = [80,30,70,90,100,50,20,10,40,15,60,65];
 const SANMEI_STARS = ["天将星","天禄星","天馳星","天胡星","天極星","天恍星","天南星","天将星","天禄星","天馳星"];
 const SANMEI_YOJIN = ["龍高星","石門星","牽牛星","鳳閣星","調舒星","禄存星","司禄星","車騎星","牽牛星","天貴星","龍高星","石門星"];
-const ENERGY_NAMES  = ["拡大","内省","前進","調整","絶頂","休息","展開","蓄積","開花","転換"];
-const ENERGY_SCORES = [85,40,75,60,90,30,70,55,80,45];
+// ── 算命学：今日の十大主星（日干 × 今日の天干）──
+// 日干から見た五行の関係と陰陽で決まる
+const JUDAI_STARS = {
+  貫索星:{group:"守備本能", desc:"自分のペースを守る日。人に合わせすぎず、一人でマイペースに進めることがはかどる。"},
+  石門星:{group:"守備本能", desc:"人の輪の日。仲間と協力したり集まったりすると、物事がうまく回る。"},
+  鳳閣星:{group:"伝達本能", desc:"自然体で楽しむ日。食べること、遊ぶこと、肩の力を抜いた発言がいい流れを呼ぶ。"},
+  調舒星:{group:"伝達本能", desc:"感性が研ぎ澄まされる日。創作や一人の時間に向く。気持ちが繊細になりやすいので、言葉は少しやわらかめに。"},
+  禄存星:{group:"引力本能", desc:"人を引きつけ、与える日。人の役に立つことや、お金・ものの流れが動きやすい。"},
+  司禄星:{group:"引力本能", desc:"コツコツ積み上げる日。家のこと、貯める・整える・記録することに向く。"},
+  車騎星:{group:"攻撃本能", desc:"すぐ動く日。考えるより先に行動すると吉。体を動かすのも◎。せっかちになりすぎないように。"},
+  牽牛星:{group:"攻撃本能", desc:"きちんと役目を果たす日。責任ある場面や、人からの評価に関わることが動きやすい。"},
+  龍高星:{group:"習得本能", desc:"新しいものを吸収する日。いつもと違う場所・方法を試したり、旅や冒険心が吉。"},
+  玉堂星:{group:"習得本能", desc:"学ぶ・調べる日。本や勉強、昔からの知恵や身近な人の経験に触れると吉。"},
+};
+const KAN_EL = ["木","木","火","火","土","土","金","金","水","水"];
+const KAN_GEN = {木:"火",火:"土",土:"金",金:"水",水:"木"};  // AがBを生む
+const KAN_KOKU = {木:"土",土:"水",水:"火",火:"金",金:"木"}; // AがBを剋す
+function judaiStar(selfStem, otherStem){
+  const s=TEN_STEMS.indexOf(selfStem), o=TEN_STEMS.indexOf(otherStem);
+  const es=KAN_EL[s], eo=KAN_EL[o], same=(s%2)===(o%2);
+  if(es===eo)            return same?"貫索星":"石門星"; // 比和
+  if(KAN_GEN[es]===eo)   return same?"鳳閣星":"調舒星"; // 自分が生む
+  if(KAN_KOKU[es]===eo)  return same?"禄存星":"司禄星"; // 自分が剋す
+  if(KAN_KOKU[eo]===es)  return same?"車騎星":"牽牛星"; // 自分が剋される
+  return same?"龍高星":"玉堂星";                        // 自分が生まれる
+}
+// 人体星図の位置が表す場面（算命学の一般的な読み方）
+const SEIZU_SCENE = {"頭":"目上・親","右手":"配偶者・家庭","胸（中心）":"自分自身","左手":"友人・きょうだい・仲間","腹":"目下・子ども"};
+// 今日の十大主星を、人体星図（宿命の星）と照らし合わせる
+function seizuLink(todayStar){
+  const cells=SANMEI_FIXED.chart.flat().filter(c=>c&&!c.jucho);
+  const hits=cells.filter(c=>c.star===todayStar);
+  const group=JUDAI_STARS[todayStar].group;
+  const sameGroup=[...new Set(cells.filter(c=>c.star!==todayStar&&JUDAI_STARS[c.star].group===group).map(c=>c.star))];
+  if(hits.length){
+    const pos=hits.map(c=>c.pos.replace("（中心）",""));
+    const scenes=hits.map(c=>SEIZU_SCENE[c.pos]).join("／");
+    return {type:"have", title:`人体星図の${pos.join("・")}にある星`,
+      text:`もともと持っている${group}の力が刺激される日。${hits.length>=2?"いくつもの場所にある星なので、強めに出やすい。":""}場面でいうと「${scenes}」との関わりに出やすいとされる。`};
+  }
+  if(sameGroup.length){
+    return {type:"near", title:`人体星図にはない星（同じ${group}の${sameGroup.join("・")}はある）`,
+      text:`${group}そのものはおなじみだけど、今日はいつもと違う形で出てくる日。使い慣れた力を、少し違う角度から使ってみるつもりで。`};
+  }
+  return {type:"new", title:`人体星図にない${group}の星`,
+    text:`普段あまり使わない力を体験する日。慣れない分、新しい発見がありやすい。無理に使いこなそうとせず、試しに触れてみるくらいで。`};
+}
+// 天中殺：日柱 己巳 → 甲辰旬 → 戌亥天中殺
+const TENCHUSATSU = ["戌","亥"];
 const KYUSEI_GOOD = {1:[6,7],2:[8,9],3:[1,4],4:[3,1],5:[2,8],6:[1,7],7:[6,1],8:[5,9],9:[2,5]};
 const KYUSEI_BAD  = {1:[2,5,8],2:[3,4],3:[5,2],4:[5,2],5:[4,3,6,7,1,9],6:[2,5,8],7:[2,5,8],8:[3,4],9:[6,7]};
 
@@ -370,6 +453,42 @@ function dailyFortune(dayBranch, baseStem){
 }
 
 // ══════════════════════════════
+// 位相法（今日の干支 × 自分の日柱）
+// 晦気は表示しない
+// ══════════════════════════════
+const ISOU_EL = ["木","木","火","火","土","土","金","金","水","水"];
+const ISOU_GEN = {木:"火",火:"土",土:"金",金:"水",水:"木"};   // 相生：AがBを生む
+const ISOU_KOKU = {木:"土",土:"水",水:"火",火:"金",金:"木"};  // 相剋：AがBを剋す
+const ISOU_SANGO = [["申","子","辰"],["寅","午","戌"],["巳","酉","丑"],["亥","卯","未"]];
+const ISOU_DESC = {
+  "律音":   "自分の日柱とまったく同じ干支が巡る日。原点に立ち返る日で、物事が分かれ道になりやすい。",
+  "納音":   "天干が同じで、地支が対冲（正反対）になる日。物事の区切りで、終わりと始まりが重なりやすい。",
+  "大半会": "天干が同じで、地支が半会する日。前へ押し広げる力が強く、人間関係や仕事が広がりやすい。",
+  "天剋地冲":"天干が剋し合い、地支が対冲する日。いちばん強い変化の条件で、曲がり角になりやすい。大きな決断は慎重に。",
+  "洩天地比":"天干が相生で、地支が同じになる日。天剋地冲の反対の形で、問題がおさまっていく穏やかな流れ。",
+};
+function isouhou(today, base){
+  const ts=TEN_STEMS.indexOf(today.stem), bs=TEN_STEMS.indexOf(base.stem);
+  const tb=TWELVE_BR.indexOf(today.branch), bb=TWELVE_BR.indexOf(base.branch);
+  const et=ISOU_EL[ts], eb=ISOU_EL[bs];
+  const chu=Math.abs(tb-bb)===6;
+  const hankai=tb!==bb && ISOU_SANGO.some(g=>g.includes(today.branch)&&g.includes(base.branch));
+  const samePol=(ts%2)===(bs%2);
+  let name=null, detail="";
+  if(ts===bs && tb===bb){ name="律音"; }
+  else if(ts===bs && chu){ name="納音"; }
+  else if(ts===bs && hankai){ name="大半会"; }
+  else if(chu && samePol && (ISOU_KOKU[et]===eb || ISOU_KOKU[eb]===et)){
+    name="天剋地冲"; detail=ISOU_KOKU[et]===eb?`${et}剋${eb}`:`${eb}剋${et}`;
+  }
+  else if(tb===bb && ts!==bs && (ISOU_GEN[et]===eb || ISOU_GEN[eb]===et)){
+    name="洩天地比"; detail=ISOU_GEN[et]===eb?`${et}生${eb}`:`${eb}生${et}`;
+  }
+  if(!name) return null;
+  return {name, detail, desc:ISOU_DESC[name]};
+}
+
+// ══════════════════════════════
 // COMPUTE
 // ══════════════════════════════
 function compute(td){
@@ -401,10 +520,14 @@ function compute(td){
   const aBonus=aspect.type==="調和"?15:aspect.type==="強調"?10:aspect.type==="緊張"?-10:0;
   const horoScore=Math.min(100,elMatch+aBonus);
 
-  // 算命学（星は確定値、エネルギー位相は動的）
-  const dayIdx=Math.floor((td-new Date(td.getFullYear(),0,1))/86400000)%10;
-  const sanmeiScore=ENERGY_SCORES[dayIdx];
-  const sanmeiEnergy=ENERGY_NAMES[dayIdx];
+  // 算命学（今日の十大主星・天中殺の日・位相法）
+  const todayStar=judaiStar(SHICHU_FIXED.hi.stem, dsb.stem);
+  const isTenchu=TENCHUSATSU.includes(dsb.branch);
+  const isou=isouhou(dsb,SHICHU_FIXED.hi);
+  // スコア：60を基準に、天中殺と位相法で上下（十大主星は吉凶をつけないので加点しない）
+  const ISOU_POINT={"大半会":20,"洩天地比":15,"律音":5,"納音":-10,"天剋地冲":-20};
+  let sanmeiScore=60+(isTenchu?-20:0)+(isou?ISOU_POINT[isou.name]:0);
+  sanmeiScore=Math.max(10,Math.min(100,sanmeiScore));
 
   const overall=Math.round(kyuseiScore*.2+shichuScore*.25+mayaScore*.2+horoScore*.2+sanmeiScore*.15);
   return {
@@ -412,7 +535,7 @@ function compute(td){
     shichu:{score:shichuScore,fort,dsb},
     maya:{score:mayaScore,todayKin,tMayaInfo},
     horo:{score:horoScore,tSun,aspect},
-    sanmei:{score:sanmeiScore,energy:sanmeiEnergy},
+    sanmei:{score:sanmeiScore,star:todayStar,tenchu:isTenchu,isou},
     overall
   };
 }
@@ -564,13 +687,50 @@ function render(d){
   `);
 
   // 算命学（確定値の星を表示）
-  const sanNote=data.sanmei.score>=80?`今日は「${data.sanmei.energy}」の位相。調舒星の芸術・感性のエネルギーが高まり、創造的な活躍の機会が開く。`:data.sanmei.score>=55?`「${data.sanmei.energy}」の流れ。調舒星の繊細な感性を表現することで力が増す。`:`「${data.sanmei.energy}」の時期。調舒星は内なる世界を深める時。焦らず天命に委ねて。`;
+  const st=JUDAI_STARS[data.sanmei.star];
+  const lk=seizuLink(data.sanmei.star);
   const an=secCard("算命学","☵",COLS.a5,data.sanmei.score,`
-    ${infoRow("日干の主星",SANMEI_FIXED.main,`己土・感性・芸術・繊細`)}
-    ${infoRow("守護神",SANMEI_FIXED.yojin)}
-    ${infoRow("命式の主な星","調舒星・石門星・車騎星・禄存星")}
-    ${infoRow("今日のエネルギー位相",`${data.sanmei.energy}（${data.sanmei.score}%）`)}
-    <div class="sec-note">${sanNote}</div>
+    <div class="seizu-lbl">人体星図（陽占）</div>
+    <div class="seizu">
+      ${SANMEI_FIXED.chart.flat().map(c=>c
+        ? `<div class="seizu-cell${c.center?" seizu-center":""}${c.jucho?" seizu-jucho":""}${(!c.jucho&&c.star===data.sanmei.star)?" seizu-today":""}">
+             <div class="seizu-pos">${c.pos}</div>
+             <div class="seizu-star">${c.star}</div>
+           </div>`
+        : `<div class="seizu-cell seizu-empty"></div>`).join('')}
+    </div>
+    <div class="seizu-note">十大主星5つ（頭・右手・胸・左手・腹）と、十二大従星3つ（初年・中年・晩年）。右手・左手は本人から見た向きなので、図では左右が逆になります。</div>
+    ${infoRow("中心星",SANMEI_FIXED.center,"日干 己 × 月支 辰の蔵干 戊")}
+    <div class="sec-note">${SANMEI_FIXED.centerDesc}</div>
+    <div class="isou-box">
+      <div class="isou-head"><span class="isou-lbl">今日の十大主星（日干 己 × 今日の天干 ${data.shichu.dsb.stem}）</span></div>
+      <div class="isou-name">${data.sanmei.star}<span class="isou-detail">（${st.group}）</span></div>
+      <div class="isou-desc">${st.desc}</div>
+      <div class="link-box link-${lk.type}">
+        <div class="link-title">${lk.title}</div>
+        <div class="link-text">${lk.text}</div>
+        <div class="link-foot">巡ってくる星を、生まれ持った星（宿命）と照らし合わせる算命学の読み方を、1日単位に応用した見方です。人体星図で今日の星と同じマスは、点線の枠で示しています。</div>
+      </div>
+      <div class="isou-foot">十大主星は、自分の日干から見て相手の干がどんな五行の関係（同じ・生む・剋す・剋される・生まれる）と陰陽になるかで決まる10の星。5つの本能（守備・伝達・引力・攻撃・習得）に2つずつ分かれる。吉凶ではなく、その日に出やすいエネルギーの「質」として見ます。</div>
+    </div>
+    <div class="isou-box${data.sanmei.tenchu?" tenchu-on":""}">
+      <div class="isou-head"><span class="isou-lbl">天中殺の日（戌亥天中殺 × 今日の日支 ${data.shichu.dsb.branch}）</span></div>
+      ${data.sanmei.tenchu
+        ? `<div class="isou-name tenchu-name">★ 今日は天中殺の日</div>
+           <div class="isou-desc">新しく始めることや大きな決断は控えめに。普段どおりを淡々と、守りと整えることに使うと◎。</div>`
+        : `<div class="isou-none">今日は天中殺の日ではない</div>`}
+      <div class="isou-foot">天中殺は、60の干支を10ずつに区切ったとき余る2つの地支。日柱が己巳なので「戌亥天中殺」で、日支が戌か亥になる日（12日に2日）が天中殺の日。天の後押しが届きにくいとされる。</div>
+    </div>
+    <div class="isou-box">
+      <div class="isou-head">
+        <span class="isou-lbl">位相法（今日の${data.shichu.dsb.stem}${data.shichu.dsb.branch} × 日柱 己巳）</span>
+      </div>
+      ${data.sanmei.isou
+        ? `<div class="isou-name">${data.sanmei.isou.name}${data.sanmei.isou.detail?`<span class="isou-detail">（${data.sanmei.isou.detail}）</span>`:""}</div>
+           <div class="isou-desc">${data.sanmei.isou.desc}</div>`
+        : `<div class="isou-none">今日は日柱との特別な組み合わせはなし</div>`}
+      <div class="isou-foot">位相法は、2つの干支の天干どうし・地支どうしの関係を見る算命学の技法。ここでは自分を表す日柱と、その日の干支の組み合わせを見ています（律音・納音・大半会・天剋地冲・洩天地比）。</div>
+    </div>
   `);
 
   document.getElementById('output').innerHTML=overallHTML+k+s+m+h+an+`<div class="footer">統計学的バイオリズム観測ツール<br>各スコアは複数体系の参照点として活用ください</div>`;
