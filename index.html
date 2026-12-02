@@ -146,7 +146,7 @@ const SHICHU_FIXED = {
   nen:  { stem:"庚", branch:"申" }, // 年柱
   tsuki:{ stem:"庚", branch:"辰" }, // 月柱
   hi:   { stem:"己", branch:"巳" }, // 日柱
-  toki: { stem:"戊", branch:"子" }, // 時柱
+  toki: { stem:"丙", branch:"子" }, // 時柱（夜子時方式：23時台は日柱は己巳のまま、時干だけ翌日の庚から出す）
 };
 
 // 算命学 星（確定値）
@@ -154,7 +154,7 @@ const SANMEI_FIXED = {
   main:  "調舒星",   // 日干の主星
   yojin: "玉堂星",   // 守護神
   stars: {           // 命式の星一覧
-    nen:  { top:"天悦星", mid:"石門星", bot:["石門星","司禄星"] },
+    nen:  { top:"天恍星", mid:"石門星", bot:["石門星","司禄星"] },
     tsuki:{ top:"調舒星", mid:"調舒星", bot:["車騎星","禄存星"] },
     hi:   { top:"天将星", mid:"調舒星", bot:["石門星","禄存星"] },
   }
@@ -171,17 +171,17 @@ const MAYA_BIRTH_FIXED = {
 
 // 西洋占星術 出生図（確定値）
 const HORO_FIXED = {
-  sun:  { name:"牡牛座", el:"土", deg:"29°06'" },
+  sun:  { name:"牡牛座", el:"土", deg:"6°29'" },
   moon: { name:"乙女座", el:"土", deg:"25°35'" },
   asc:  { name:"山羊座", deg:"5°58'" },
   mc:   { name:"天秤座", deg:"26°17'" },
   planets: {
-    mercury: { name:"水星", sign:"牡牛座",  deg:"6°19'" },
-    venus:   { name:"金星", sign:"双子座",  deg:"15°20'" },
-    mars:    { name:"火星", sign:"獅子座",  deg:"0°28'" },
-    jupiter: { name:"木星", sign:"獅子座",  deg:"0°14'" },
+    mercury: { name:"水星", sign:"牡羊座",  deg:"19°07'" },
+    venus:   { name:"金星", sign:"双子座",  deg:"20°15'" },
+    mars:    { name:"火星", sign:"獅子座",  deg:"28°09'" },
+    jupiter: { name:"木星", sign:"乙女座",  deg:"0°13'" },
     saturn:  { name:"土星", sign:"乙女座",  deg:"20°45'R" },
-    uranus:  { name:"天王星",sign:"射手座", deg:"24°16'R" },
+    uranus:  { name:"天王星",sign:"蠍座",   deg:"24°16'R" },
     neptune: { name:"海王星",sign:"射手座", deg:"22°23'R" },
     pluto:   { name:"冥王星",sign:"天秤座", deg:"19°56'R" },
   }
@@ -197,24 +197,6 @@ const BR_EL        = ["水","土","木","木","土","火","火","土","金","金
 const TZOLKIN_SIGNS = ["イミシュ","イク","アクバル","カン","チクチャン","キミ","マニク","ラマット","ムルク","オク","チュエン","エブ","ベン","イシュ","メン","キブ","カバン","エツナブ","カワク","アハウ"];
 const TZOLKIN_MEAN  = ["始まりの力・創造","風・変化・コミュニケーション","夢・内省・神秘","種・成熟・豊穣","蛇・生命力・情熱","死と再生・変容","手・癒し・達成","金星・豊かさ・光・美・調和","水・感情・浄化","犬・仲間・忠誠","猿・芸術・遊び","道・奉仕・謙虚","葦・知恵・方向性","jaguar・魔法・内なる力","鷹・視野・洞察","蜜蜂・記憶・許し","地球・同調・進化","鏡・真実・鋭敏","嵐・変革・クリエイティビティ","太陽・光・悟り"];
 const HAAB_MONTHS   = ["ポプ","ウォ","シップ","ソッツ","セク","シュル","ヤシュキン","モル","チェン","ヤシュ","サック","ケフ","マック","カンキン","ムワン","パックス","カヤブ","クムク","ウァヤブ"];
-
-// 13の銀河の音（テーマ）
-const TONE_NAMES = ["磁気","月","電気","自己存在","倍音","律動","共振","銀河","太陽","惑星","スペクトル","水晶","宇宙"];
-const TONE_MEAN  = [
-  "目的・統一・引き寄せの起点",
-  "挑戦・二極性・課題の認識",
-  "活性化・奉仕・つながりを結ぶ",
-  "形にする・定義する・測る",
-  "指令・実現・力の発揮",
-  "組織化・平等・リズムを整える",
-  "同調・チャンネルを開く・中間点",
-  "統合・模範・調和のモデル化",
-  "意図・到達・目的地の明確化",
-  "顕現・完成・形として現れる",
-  "解放・脱皮・自由になる",
-  "協力・普遍化・ネットワーク化",
-  "超越・存在・すべてを包含する"
-];
 
 const ZODIAC = [
   {name:"牡羊座",el:"火",sm:3,sd:21,em:4,ed:19},
@@ -305,39 +287,6 @@ function getDreamspellHaab(d){
   const day=diff%20+1;
   return {month:m<18?HAAB_MONTHS[m]:"ウァヤブ",day};
 }
-
-// ══════════════════════════════
-// KIN RELATIONS（誕生KINとの関係性）
-// ══════════════════════════════
-const GUIDE_OFFSET = {1:12,2:0,3:16,4:4,5:8,6:12,7:0,8:16,9:4,10:8,11:12,12:0,13:16};
-
-function kinRelations(idx, tone){
-  return {
-    analog:   ((17 - idx) % 20 + 20) % 20,
-    occult:   (19 - idx + 20) % 20,
-    antipode: (idx + 10) % 20,
-    guide:    (idx + GUIDE_OFFSET[tone]) % 20,
-  };
-}
-
-const BIRTH_IDX = (MAYA_BIRTH_FIXED.kin - 1) % 20;
-const BIRTH_REL = kinRelations(BIRTH_IDX, MAYA_BIRTH_FIXED.tone);
-
-function relationLabel(todayIdx){
-  if (todayIdx === BIRTH_IDX)          return "本命キンの日（誕生KINと同じ紋章）";
-  if (todayIdx === BIRTH_REL.analog)   return "類似キンの日";
-  if (todayIdx === BIRTH_REL.occult)   return "神秘キンの日";
-  if (todayIdx === BIRTH_REL.antipode) return "反対キンの日";
-  if (todayIdx === BIRTH_REL.guide)    return "ガイドキンの日";
-  return "ニュートラルな日";
-}
-
-// そのKINが属するウェーブスペル（13日サイクル）のテーマ紋章
-function getWavespellTheme(idx, tone){
-  const wsIdx = ((idx - (tone - 1)) % 20 + 20) % 20;
-  return { idx: wsIdx, name: TZOLKIN_SIGNS[wsIdx], meaning: TZOLKIN_MEAN[wsIdx] };
-}
-
 function sunSign(m,d){
   const ZODIAC2=[
     {name:"牡羊座",el:"火",sm:3,sd:21,em:4,ed:19},
@@ -394,10 +343,6 @@ function compute(td){
   const todayKin = dreamspellKin(td);
   const tMayaInfo = getDreamspellInfo(todayKin);
   const tMayaHaab = getDreamspellHaab(td);
-  const todayIdx = ((todayKin - 1) % 20 + 20) % 20;
-  const relation = relationLabel(todayIdx);
-  const wavespell = getWavespellTheme(todayIdx, tMayaInfo.tone);
-  const toneTheme = { name: TONE_NAMES[tMayaInfo.tone - 1], meaning: TONE_MEAN[tMayaInfo.tone - 1] };
   const kinDiff = Math.abs(MAYA_BIRTH_FIXED.kin - todayKin);
   const mayaScore = (tMayaInfo.tone === MAYA_BIRTH_FIXED.tone) ? 90
     : (tMayaInfo.signName === "ラマット") ? 88
@@ -420,7 +365,7 @@ function compute(td){
   return {
     kyusei:{score:kyuseiScore,honmei,dk,good,bad},
     shichu:{score:shichuScore,fort,dsb},
-    maya:{score:mayaScore,todayKin,tMayaInfo,tMayaHaab,relation,wavespell,toneTheme},
+    maya:{score:mayaScore,todayKin,tMayaInfo,tMayaHaab},
     horo:{score:horoScore,tSun,aspect},
     sanmei:{score:sanmeiScore,energy:sanmeiEnergy},
     overall
@@ -546,11 +491,8 @@ function render(d){
         <div class="maya-sign">音${data.maya.tMayaInfo.tone} ${data.maya.tMayaInfo.signName}</div>
       </div>
     </div>
-    ${infoRow("紋章のテーマ",data.maya.tMayaInfo.signName,data.maya.tMayaInfo.meaning)}
-    ${infoRow("音のテーマ",`音${data.maya.tMayaInfo.tone}・${data.maya.toneTheme.name}`,data.maya.toneTheme.meaning)}
-    ${infoRow("ウェーブスペル",data.maya.wavespell.name,data.maya.wavespell.meaning)}
+    ${infoRow("今日の紋章の意味",data.maya.tMayaInfo.meaning)}
     ${infoRow("ハアブ暦",`${data.maya.tMayaHaab.month} ${data.maya.tMayaHaab.day}`)}
-    ${infoRow("誕生KINとの関係",data.maya.relation)}
     ${infoRow("潜在意識（誕生）",MAYA_BIRTH_FIXED.latent)}
     <div class="sec-note">${mayaNote}</div>
   `);
