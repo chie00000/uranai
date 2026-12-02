@@ -164,7 +164,7 @@ const SANMEI_FIXED = {
 const MAYA_BIRTH_FIXED = {
   kin: 248,
   tone: 1,
-  signName: "黄色い星（LAMAT）",
+  signName: "黄色い星",
   meaning: "金星・豊かさ・光・美・調和",
   latent: "黄色い星", // 潜在意識
 };
@@ -194,9 +194,31 @@ const TWELVE_BR    = ["子","丑","寅","卯","辰","巳","午","未","申","酉
 const STEM_EL      = ["木","木","火","火","土","土","金","金","水","水"];
 const BR_EL        = ["水","土","木","木","土","火","火","土","金","金","土","水"];
 
-const TZOLKIN_SIGNS = ["イミシュ","イク","アクバル","カン","チクチャン","キミ","マニク","ラマット","ムルク","オク","チュエン","エブ","ベン","イシュ","メン","キブ","カバン","エツナブ","カワク","アハウ"];
-const TZOLKIN_MEAN  = ["始まりの力・創造","風・変化・コミュニケーション","夢・内省・神秘","種・成熟・豊穣","蛇・生命力・情熱","死と再生・変容","手・癒し・達成","金星・豊かさ・光・美・調和","水・感情・浄化","犬・仲間・忠誠","猿・芸術・遊び","道・奉仕・謙虚","葦・知恵・方向性","jaguar・魔法・内なる力","鷹・視野・洞察","蜜蜂・記憶・許し","地球・同調・進化","鏡・真実・鋭敏","嵐・変革・クリエイティビティ","太陽・光・悟り"];
-const HAAB_MONTHS   = ["ポプ","ウォ","シップ","ソッツ","セク","シュル","ヤシュキン","モル","チェン","ヤシュ","サック","ケフ","マック","カンキン","ムワン","パックス","カヤブ","クムク","ウァヤブ"];
+// 太陽の紋章（日本語名）
+const TZOLKIN_SIGNS = ["赤い龍","白い風","青い夜","黄色い種","赤い蛇","白い世界の橋渡し","青い手","黄色い星","赤い月","白い犬","青い猿","黄色い人","赤い空歩く人","白い魔法使い","青い鷲","黄色い戦士","赤い地球","白い鏡","青い嵐","黄色い太陽"];
+// 紋章のキーワード（シンクロニシティ研究会系の表現。Gemini提供の一覧をもとに、一部をブログで照合）
+const TZOLKIN_MEAN  = [
+  "生命を育む・母性・誕生の力",            // 赤い龍
+  "霊・伝える・繊細な感性・共感",          // 白い風
+  "豊かさを夢見る・マイペース・夢",        // 青い夜
+  "開花の力・気づき・探究心・納得",        // 黄色い種
+  "血と情熱・本能・自己コントロール",      // 赤い蛇
+  "橋渡しの力・死と再生・ゆだねる・おもてなし", // 白い世界の橋渡し
+  "遂行・知る・癒し・理解し把握する",      // 青い手
+  "姿形を美しくする・均整の美と調和・プロ意識", // 黄色い星
+  "浄化・新しい流れ・水の力・使命感",      // 赤い月
+  "誠実・忠実・家族愛・仕える",            // 白い犬
+  "高い精神性・遊び心・喜び・楽しさ",      // 青い猿
+  "自由意志・感化する・知恵・こだわり",    // 黄色い人
+  "人々の成長を手助けする・天と地の柱・勇気", // 赤い空歩く人
+  "魔法の力・罪を許す・魅惑する・ベストを尽くす", // 白い魔法使い
+  "見通す力・ビジョン・戦略的な目・クールな知性", // 青い鷲
+  "戦いの力・自己との戦い・挑戦・問う",    // 黄色い戦士
+  "舵取り・共時性・心の連帯",              // 赤い地球
+  "果てしなさ・映し出す・秩序・礼節を守る", // 白い鏡
+  "自己発生・変容のエネルギー・火の力",    // 青い嵐
+  "普遍的な火・啓発する・円満・無条件の愛", // 黄色い太陽
+];
 
 const ZODIAC = [
   {name:"牡羊座",el:"火",sm:3,sd:21,em:4,ed:19},
@@ -271,21 +293,45 @@ function dreamspellKin(targetDate){
   const dreamDays=totalDays-leap;
   return((birthKin-1+dreamDays)%260+260)%260+1;
 }
+// 銀河の音：13日間の各日のキーワード（シンクロニシティ研究会系の表現）
+const DS_TONES = [null,
+  {key:"受容する"},
+  {key:"挑戦する"},
+  {key:"未知の体験をする"},
+  {key:"探究する"},
+  {key:"目標を再設定する"},
+  {key:"尊重する"},
+  {key:"フォーカスする"},
+  {key:"フォローする"},
+  {key:"傾聴する"},
+  {key:"調整する"},
+  {key:"初志貫徹する"},
+  {key:"共有する"},
+  {key:"没頭する（ギフトの日）"},
+];
+// 5つの城（各52KIN）
+const DS_CASTLES = [
+  {name:"第一の城（赤の城）", theme:"種まき", key:"始まりのエネルギーで願いの種をまく"},
+  {name:"第二の城（白の城）", theme:"洗練・鍛錬", key:"整える・手放す"},
+  {name:"第三の城（青の城）", theme:"大転換", key:"大きな変化に柔軟に乗る"},
+  {name:"第四の城（黄の城）", theme:"熟成・実り", key:"実ったものを収穫する"},
+  {name:"第五の城（緑の城）", theme:"マトリックス", key:"自分を取り戻し、再出発に備える"},
+];
+// 黒KIN（銀河の活性化の門）：260日のうち52日
+const BLACK_KIN = new Set([1,20,22,39,43,50,51,58,64,69,72,77,85,88,93,96,106,107,108,109,110,111,112,113,114,115,146,147,148,149,150,151,152,153,154,155,165,168,173,176,184,189,192,197,203,210,211,218,222,239,241,260]);
 function getDreamspellInfo(kin){
   const idx=((kin-1)%20+20)%20;
   const tone=((kin-1)%13+13)%13+1;
-  // ドリームスペルハーブ（7/26起算）
-  return {kin,tone,signName:TZOLKIN_SIGNS[idx],meaning:TZOLKIN_MEAN[idx]};
-}
-function getDreamspellHaab(d){
-  const year=d.getFullYear();
-  let start=new Date(year,6,26);
-  if(d<start) start=new Date(year-1,6,26);
-  if(d.getMonth()===6&&d.getDate()===25) return {month:"ウァヤブ（時間を超えた日）",day:5};
-  const diff=Math.floor((d-start)/86400000);
-  const m=Math.floor(diff/20);
-  const day=diff%20+1;
-  return {month:m<18?HAAB_MONTHS[m]:"ウァヤブ",day};
+  // ウェイブスペル：13KINごとの区切り。最初のKINの紋章がその13日間のテーマ
+  const wsIndex=Math.floor((kin-1)/13);
+  const wsStartKin=wsIndex*13+1;
+  const wsSign=TZOLKIN_SIGNS[(wsStartKin-1)%20];
+  const wsMean=TZOLKIN_MEAN[(wsStartKin-1)%20];
+  const castle=DS_CASTLES[Math.floor((kin-1)/52)];
+  return {kin,tone,signName:TZOLKIN_SIGNS[idx],meaning:TZOLKIN_MEAN[idx],
+    toneInfo:DS_TONES[tone],
+    ws:{sign:wsSign,meaning:wsMean,start:wsStartKin,end:wsStartKin+12,day:tone},
+    castle, black:BLACK_KIN.has(kin)};
 }
 function sunSign(m,d){
   const ZODIAC2=[
@@ -342,10 +388,9 @@ function compute(td){
   // マヤ暦（ドリームスペル方式・うるう日除外）
   const todayKin = dreamspellKin(td);
   const tMayaInfo = getDreamspellInfo(todayKin);
-  const tMayaHaab = getDreamspellHaab(td);
   const kinDiff = Math.abs(MAYA_BIRTH_FIXED.kin - todayKin);
   const mayaScore = (tMayaInfo.tone === MAYA_BIRTH_FIXED.tone) ? 90
-    : (tMayaInfo.signName === "ラマット") ? 88
+    : (tMayaInfo.signName === "黄色い星") ? 88
     : (kinDiff % 13 === 0) ? 75
     : (kinDiff % 20 === 0) ? 70 : 55;
 
@@ -365,7 +410,7 @@ function compute(td){
   return {
     kyusei:{score:kyuseiScore,honmei,dk,good,bad},
     shichu:{score:shichuScore,fort,dsb},
-    maya:{score:mayaScore,todayKin,tMayaInfo,tMayaHaab},
+    maya:{score:mayaScore,todayKin,tMayaInfo},
     horo:{score:horoScore,tSun,aspect},
     sanmei:{score:sanmeiScore,energy:sanmeiEnergy},
     overall
@@ -477,8 +522,11 @@ function render(d){
   `);
 
   // マヤ
-  const mayaNote=data.maya.score>=85?"誕生KINと今日のKINが強く共鳴。黄色い星のエネルギーが増幅されている。":data.maya.score>=70?"誕生KINとの共鳴あり。音1の「磁気」の流れを意識して行動を。":"異なる周波数の日。今日のKINの紋章から新しい視点を受け取って。";
-  const m=secCard("マヤ暦（ドリームスペル）","🌀",COLS.a3,data.maya.score,`
+  const mi=data.maya.tMayaInfo;
+  const mayaHead=`KIN${mi.kin} ${mi.signName} ${mi.ws.sign} 音${mi.tone}${mi.black?" ★黒KIN":""}<br>${mi.ws.sign}の13日間の${mi.ws.day}日目、「${mi.toneInfo.key}」日。`;
+  const mayaResonance=data.maya.score>=85?"誕生KINと響き合う日。黄色い星のエネルギーが高まっている。":data.maya.score>=70?"誕生KINとのつながりがある日。音1の「受容する」を思い出して。":"自分とは違うエネルギーの日。今日の紋章から新しい視点を受け取って。";
+  const mayaNote=`${mayaHead}<br>${mayaResonance}`;
+  const m=secCard("マヤ暦","🌀",COLS.a3,data.maya.score,`
     <div class="maya-boxes">
       <div class="maya-box">
         <div class="maya-box-lbl">誕生KIN</div>
@@ -491,8 +539,11 @@ function render(d){
         <div class="maya-sign">音${data.maya.tMayaInfo.tone} ${data.maya.tMayaInfo.signName}</div>
       </div>
     </div>
-    ${infoRow("今日の紋章の意味",data.maya.tMayaInfo.meaning)}
-    ${infoRow("ハアブ暦",`${data.maya.tMayaHaab.month} ${data.maya.tMayaHaab.day}`)}
+    ${infoRow("太陽の紋章",data.maya.tMayaInfo.signName,data.maya.tMayaInfo.meaning)}
+    ${infoRow("ウェイブスペル",`${data.maya.tMayaInfo.ws.sign}の13日間（${data.maya.tMayaInfo.ws.day}日目）`,data.maya.tMayaInfo.ws.meaning)}
+    ${infoRow("銀河の音",`音${data.maya.tMayaInfo.tone}`,data.maya.tMayaInfo.toneInfo.key)}
+    ${infoRow("城",data.maya.tMayaInfo.castle.name,`${data.maya.tMayaInfo.castle.theme}・${data.maya.tMayaInfo.castle.key}`)}
+    ${data.maya.tMayaInfo.black?infoRow("黒KIN","★ 今日は黒KIN","エネルギーが高まる日"):""}
     ${infoRow("潜在意識（誕生）",MAYA_BIRTH_FIXED.latent)}
     <div class="sec-note">${mayaNote}</div>
   `);
