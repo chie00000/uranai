@@ -140,6 +140,31 @@ input[type=date] {
 .link-foot { margin-top:5px; font-size:9.5px; line-height:1.5; color:var(--muted); }
 .seizu-note { font-size:9.5px; line-height:1.6; color:var(--muted); margin-bottom:10px; }
 .tenchu-on { border-color:#F7971E66; }
+.jun-box { margin-top:10px; padding:10px 12px; border-radius:8px; background:var(--surface); border:1px solid #FC5C7D33; }
+.jun-lbl { font-size:10px; color:var(--muted); margin-bottom:6px; }
+.jun-title { font-family:'Noto Serif JP',serif; font-size:18px; font-weight:700; color:#FC5C7D; margin-bottom:2px; }
+.jun-sub { font-family:'Noto Sans JP',sans-serif; font-size:11px; font-weight:600; color:var(--muted); margin-left:8px; }
+.jun-life { font-size:11px; color:var(--muted); margin-bottom:6px; }
+.jun-key { font-size:12px; line-height:1.7; margin-bottom:8px; }
+.jun-row { font-size:11px; line-height:1.6; margin-bottom:4px; display:flex; gap:6px; align-items:flex-start; }
+.jun-tag { flex-shrink:0; font-size:9.5px; font-weight:700; padding:1px 7px; border-radius:10px; margin-top:1px; }
+.jun-good { background:#43E97B22; color:#43E97B; }
+.jun-care { background:#F7971E22; color:#F7971E; }
+.jun-link { margin-top:8px; font-size:11px; line-height:1.6; padding:6px 10px; border-left:3px solid #FC5C7D; background:#FC5C7D10; border-radius:4px; }
+.jun-cycle { display:flex; gap:3px; margin-top:12px; }
+.jun-col { flex:1; text-align:center; min-width:0; }
+.jun-track { height:34px; background:var(--border); border-radius:3px; position:relative; overflow:hidden; }
+.jun-fill { position:absolute; bottom:0; width:100%; background:#FC5C7D44; border-radius:3px; }
+.jun-on .jun-fill { background:#FC5C7D; }
+.jun-name { font-size:8.5px; color:var(--muted); margin-top:3px; white-space:nowrap; }
+.jun-on .jun-name { color:#FC5C7D; font-weight:700; }
+.rel-row { display:flex; gap:8px; align-items:flex-start; margin-bottom:6px; }
+.rel-name { flex-shrink:0; font-family:'Noto Serif JP',serif; font-size:14px; font-weight:700; min-width:58px; }
+.rel-plus { color:#43E97B; }
+.rel-minus { color:#F7971E; }
+.rel-pt { font-family:'Noto Sans JP',sans-serif; font-size:10px; margin-left:4px; }
+.rel-desc { font-size:11px; line-height:1.6; }
+.jun-foot { margin-top:8px; font-size:9.5px; line-height:1.6; color:var(--muted); }
 .tenchu-name { color:#F7971E; }
 .footer { text-align:center; padding:14px 0; color:var(--muted); font-size:10px; line-height:1.6; }
 .loading { text-align:center; padding:60px 0; color:var(--muted); }
@@ -280,6 +305,73 @@ const ASPECTS = [
 ];
 const TWELVE_FORTUNES = ["長生","沐浴","冠帯","建禄","帝旺","衰","病","死","墓","絶","胎","養"];
 const FORTUNE_SCORES  = [80,30,70,90,100,50,20,10,40,15,60,65];
+// 十二運の詳しい解説（人の一生のたとえ／算命学の十二大従星とエネルギー値）
+const TWELVE_DETAIL = {
+  胎:  {life:"母のお腹に命が宿ったところ", star:"天報星", energy:3,
+        key:"可能性がいっぱい。まだ形になる前の、いろんな芽が同時に動く状態。",
+        good:"アイデア出し、計画、いろいろ試してみる", care:"あれこれ手を出して散らかりやすい。まだ形にしなくてOK"},
+  養:  {life:"生まれて、母に抱かれ育てられる赤ちゃん", star:"天印星", energy:6,
+        key:"素直に受け取る力。人に可愛がられ、助けてもらいやすい。",
+        good:"人に頼る、教わる、好意を受け取る", care:"受け身になりすぎる、頼りすぎる"},
+  長生:{life:"すくすく育つ子ども", star:"天貴星", energy:9,
+        key:"まっすぐで品のいいエネルギー。始まりと成長の勢いがある。",
+        good:"学び始め、新しいことの入口、目上から教わる", care:"理想が高く、思いどおりにいかないと拗ねやすい"},
+  沐浴:{life:"産湯につかる幼児〜思春期", star:"天恍星", energy:7,
+        key:"ゆらぎ・好奇心・夢。気分が変わりやすく、外の世界に惹かれる。",
+        good:"気分転換、遊び、おしゃれ、新しい体験", care:"気が散りやすく、決めきれない・続かない"},
+  冠帯:{life:"成人式を迎えた若者", star:"天南星", energy:10,
+        key:"勢いがあって、はっきり言える。批判精神と行動力。",
+        good:"意見を出す、主張する、晴れの場、チャレンジ", care:"言いすぎ、背伸びしすぎ"},
+  建禄:{life:"社会に出て一人前になった大人", star:"天禄星", energy:11,
+        key:"安定感と実務力。地に足のついた、頼れるエネルギー。",
+        good:"仕事を計画どおり進める、実務、段取り", care:"慎重すぎて手堅くなりすぎる"},
+  帝旺:{life:"人生の頂点に立つ王様", star:"天将星", energy:12,
+        key:"12段階でいちばん大きなエネルギー。引っ張る力・決める力。",
+        good:"大きな決断、リーダー役、パワーのいること", care:"力の使いすぎ、ワンマン、あとで疲れが出る"},
+  衰:  {life:"第一線を退いた熟年", star:"天堂星", energy:8,
+        key:"落ち着きと経験。一歩引いて全体を見る、大人のエネルギー。",
+        good:"サポート役、振り返り、経験を活かす", care:"無理に前に出ると空回りしやすい"},
+  病:  {life:"病床にある人", star:"天胡星", energy:4,
+        key:"感受性と想像力が高まる。現実より、心や感覚の世界に向く。",
+        good:"芸術・音楽、直感を使うこと、休養", care:"体調や気持ちが揺れやすい。現実的な判断は慎重に"},
+  死:  {life:"体を離れた魂", star:"天極星", energy:2,
+        key:"執着が抜けて純粋になる。ものごとの本質や、目に見えないものに向く。",
+        good:"手放す、整理、内省、精神的なこと", care:"現実の段取りや駆け引きは苦手。ぼんやりしやすい"},
+  墓:  {life:"お墓に入り、先祖として眠る魂", star:"天庫星", energy:5,
+        key:"蓄積・探究・保存。一つのことをとことん深める力。",
+        good:"調べもの、深掘り、片付け・保管、家族やルーツのこと", care:"頑固になる、こだわりすぎる"},
+  絶:  {life:"あの世とこの世の間をさまよう魂", star:"天馳星", energy:1,
+        key:"エネルギー量はいちばん小さいけど、何にもとらわれない分、瞬発力とひらめきが鋭い。ゼロに戻るリセットの日。",
+        good:"思い切った切り替え、短時間で終わる作業、直感で動く", care:"持久力がないので、長丁場や抱え込みは避ける。慌ただしくなりやすい"},
+};
+// ── 四柱推命の「出来事の条件」：今日の干支 × 日柱 己巳 ──
+// 地支どうし（支合・半会・冲・刑・害）と、天干どうし（干合）を見る
+const SHICHU_REL = {
+  支合:{pt:10, desc:"今日の地支と日支が結びつく。人との縁やまとまりができやすい。"},
+  半会:{pt:10, desc:"今日の地支と日支が力を合わせて広がる。流れや仲間に乗りやすい。"},
+  干合:{pt:8, desc:"今日の天干と日干が結びつく。人に誘われたり惹かれたりしやすい。自分のペースは崩れやすい面も。"},
+  冲:  {pt:-15,desc:"今日の地支と日支が正面からぶつかる。予定変更や動きが出やすく、落ち着かない。"},
+  刑:  {pt:-8,desc:"今日の地支と日支がこすれ合う。手続きや言葉の行き違いなど、摩擦に注意。"},
+  害:  {pt:-8,desc:"今日の地支が日支をじわじわ妨げる。身近な人との小さなすれ違いに注意。"},
+};
+const REL_SHIGO=[["子","丑"],["寅","亥"],["卯","戌"],["辰","酉"],["巳","申"],["午","未"]];
+const REL_SANGO=[["申","子","辰"],["寅","午","戌"],["巳","酉","丑"],["亥","卯","未"]];
+const REL_KEI=[["寅","巳"],["巳","申"],["寅","申"],["丑","戌"],["戌","未"],["丑","未"],["子","卯"]];
+const REL_GAI=[["子","未"],["丑","午"],["寅","巳"],["卯","辰"],["申","亥"],["酉","戌"]];
+const REL_KANGO=[["甲","己"],["乙","庚"],["丙","辛"],["丁","壬"],["戊","癸"]];
+const relPair=(L,a,b)=>L.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+function shichuRelations(today, base){
+  const r=[];
+  if(relPair(REL_SHIGO,today.branch,base.branch)) r.push("支合");
+  if(today.branch!==base.branch && REL_SANGO.some(g=>g.includes(today.branch)&&g.includes(base.branch))) r.push("半会");
+  if(relPair(REL_KANGO,today.stem,base.stem)) r.push("干合");
+  if(Math.abs(TWELVE_BR.indexOf(today.branch)-TWELVE_BR.indexOf(base.branch))===6) r.push("冲");
+  if(relPair(REL_KEI,today.branch,base.branch)) r.push("刑");
+  if(relPair(REL_GAI,today.branch,base.branch)) r.push("害");
+  return r.map(n=>({name:n,...SHICHU_REL[n]}));
+}
+// 一生の順（胎→絶）で並べたもの：表示用
+const TWELVE_CYCLE = ["胎","養","長生","沐浴","冠帯","建禄","帝旺","衰","病","死","墓","絶"];
 const SANMEI_STARS = ["天将星","天禄星","天馳星","天胡星","天極星","天恍星","天南星","天将星","天禄星","天馳星"];
 const SANMEI_YOJIN = ["龍高星","石門星","牽牛星","鳳閣星","調舒星","禄存星","司禄星","車騎星","牽牛星","天貴星","龍高星","石門星"];
 // ── 算命学：今日の十大主星（日干 × 今日の天干）──
@@ -502,7 +594,8 @@ function compute(td){
   // 四柱推命（命式は確定値、今日の干支は動的・十二運は日支×日干己で正規計算）
   const dsb=daySB(td);
   const fort=dailyFortune(dsb.branch, SHICHU_FIXED.hi.stem); // 日支を渡す
-  const shichuScore=fort.score;
+  // 出来事の条件は表示だけ。点数は算命学カードの「干支の関係」でまとめて計算する
+  const shichuRel=shichuRelations(dsb,SHICHU_FIXED.hi);
 
   // マヤ暦（ドリームスペル方式・うるう日除外）
   const todayKin = dreamspellKin(td);
@@ -524,18 +617,25 @@ function compute(td){
   const todayStar=judaiStar(SHICHU_FIXED.hi.stem, dsb.stem);
   const isTenchu=TENCHUSATSU.includes(dsb.branch);
   const isou=isouhou(dsb,SHICHU_FIXED.hi);
-  // スコア：60を基準に、天中殺と位相法で上下（十大主星は吉凶をつけないので加点しない）
-  const ISOU_POINT={"大半会":20,"洩天地比":15,"律音":5,"納音":-10,"天剋地冲":-20};
-  let sanmeiScore=60+(isTenchu?-20:0)+(isou?ISOU_POINT[isou.name]:0);
+  // 干支の軸のスコア（四柱推命・算命学の共通の土台を、ここで一度だけ数える）
+  // 天干と地支がそろう組み合わせ（位相法）は、ばらの条件より優先し、重ねて数えない
+  const ISOU_POINT={"大半会":20,"洩天地比":15,"律音":5,"納音":-10,"天剋地冲":-25};
+  const ABSORB={"大半会":["半会"],"納音":["冲"],"天剋地冲":["冲"],"律音":[],"洩天地比":[]};
+  const kanshi=[];
+  if(isou) kanshi.push({name:isou.name,detail:isou.detail,desc:isou.desc,pt:ISOU_POINT[isou.name],combo:true});
+  shichuRel.filter(x=>!(isou&&ABSORB[isou.name].includes(x.name))).forEach(x=>kanshi.push(x));
+  const TENCHU_POINT=-15;
+  let sanmeiScore=60+kanshi.reduce((a,x)=>a+x.pt,0)+(isTenchu?TENCHU_POINT:0);
   sanmeiScore=Math.max(10,Math.min(100,sanmeiScore));
 
-  const overall=Math.round(kyuseiScore*.2+shichuScore*.25+mayaScore*.2+horoScore*.2+sanmeiScore*.15);
+  // 4つの軸（九星・干支・マヤ・西洋）を同じ重みで
+  const overall=Math.round((kyuseiScore+mayaScore+horoScore+sanmeiScore)/4);
   return {
     kyusei:{score:kyuseiScore,honmei,dk,good,bad},
-    shichu:{score:shichuScore,fort,dsb},
+    shichu:{score:null,fort,dsb,rel:shichuRel},
     maya:{score:mayaScore,todayKin,tMayaInfo},
     horo:{score:horoScore,tSun,aspect},
-    sanmei:{score:sanmeiScore,star:todayStar,tenchu:isTenchu,isou},
+    sanmei:{score:sanmeiScore,star:todayStar,tenchu:isTenchu,isou,kanshi,tenchuPt:TENCHU_POINT},
     overall
   };
 }
@@ -552,14 +652,14 @@ function overallMsg(s){
 // RENDER
 // ══════════════════════════════
 function ring(score,color,size){
-  const r=(size-12)/2, circ=2*Math.PI*r, dash=(score/100)*circ;
+  const r=(size-12)/2, circ=2*Math.PI*r, dash=score==null?0:(score/100)*circ;
   return `<svg width="${size}" height="${size}" style="transform:rotate(-90deg)">
     <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#252535" stroke-width="6"/>
-    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="6"
-      stroke-dasharray="${dash} ${circ}" stroke-linecap="round"/>
+    ${score==null?"":`<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="6"
+      stroke-dasharray="${dash} ${circ}" stroke-linecap="round"/>`}
     <text x="${size/2}" y="${size/2}" text-anchor="middle" dominant-baseline="middle"
       fill="${color}" font-size="${size*.22}" font-weight="700"
-      style="transform:rotate(90deg);transform-origin:${size/2}px ${size/2}px">${score}</text>
+      style="transform:rotate(90deg);transform-origin:${size/2}px ${size/2}px">${score==null?"—":score}</text>
   </svg>`;
 }
 
@@ -595,10 +695,9 @@ function render(d){
   // OVERALL
   const barItems=[
     {lbl:"九星",s:data.kyusei.score,c:COLS.a1},
-    {lbl:"四柱",s:data.shichu.score,c:COLS.a2},
     {lbl:"マヤ",s:data.maya.score,  c:COLS.a3},
     {lbl:"星術",s:data.horo.score,  c:COLS.a4},
-    {lbl:"算命",s:data.sanmei.score,c:COLS.a5},
+    {lbl:"干支",s:data.sanmei.score,c:COLS.a5},
   ];
   const bars=barItems.map(b=>`<div class="bar-col">
     <div class="bar-track"><div class="bar-fill" style="height:${b.s}%;background:${b.c}88"></div></div>
@@ -636,12 +735,39 @@ function render(d){
     <div class="shichu-stem" style="color:${COLS.a2}">${c.stem}</div>
     <div class="shichu-branch">${c.branch}</div>
   </div>`).join('');
-  const shichuNote=data.shichu.score>=80?`「${data.shichu.fort.name}」の日。己土の日干が活きる。誠実さと堅実さで前進を。`:data.shichu.score<=30?`「${data.shichu.fort.name}」の日。エネルギーを外に出さず内なる充電を。`:`「${data.shichu.fort.name}」の日。バランスを保ちながら着実に積み重ねて。`;
+  const fn=data.shichu.fort.name, fd=TWELVE_DETAIL[fn];
+  const juchoHit=SANMEI_FIXED.chart.flat().filter(c=>c&&c.jucho&&c.star===fd.star).map(c=>c.pos);
+  const cycleBars=TWELVE_CYCLE.map(n=>{
+    const e=TWELVE_DETAIL[n].energy, on=n===fn;
+    return `<div class="jun-col${on?" jun-on":""}">
+      <div class="jun-track"><div class="jun-fill" style="height:${e/12*100}%"></div></div>
+      <div class="jun-name">${n}</div>
+    </div>`;
+  }).join('');
   const s=secCard("四柱推命","🀄",COLS.a2,data.shichu.score,`
     <div class="shichu-cols">${shichuCols}</div>
     ${infoRow("今日の干支",`${data.shichu.dsb.stem}${data.shichu.dsb.branch}`)}
-    ${infoRow("十二運（日干己基準）",data.shichu.fort.name)}
-    <div class="sec-note">${shichuNote}</div>
+    <div class="jun-box">
+      <div class="jun-lbl">今日の出来事の条件（今日の${data.shichu.dsb.stem}${data.shichu.dsb.branch} × 日柱 己巳）</div>
+      ${data.shichu.rel.length
+        ? data.shichu.rel.map(x=>`<div class="rel-row">
+            <span class="rel-name ${x.pt>0?"rel-plus":"rel-minus"}">${x.name}</span>
+            <span class="rel-desc">${x.desc}</span>
+          </div>`).join('')
+        : `<div class="isou-none">今日は日柱との特別な結びつき・ぶつかりはなし</div>`}
+      <div class="jun-foot">地支どうしの支合・半会・冲・刑・害と、天干どうしの干合を見ています。四柱推命と算命学は同じ干支から計算するので、点数はこのカードではつけず、算命学カードの「今日の干支の関係」でまとめて一度だけ数えています。</div>
+    </div>
+    <div class="jun-box">
+      <div class="jun-lbl">今日の十二運（日干 己 × 今日の日支 ${data.shichu.dsb.branch}）</div>
+      <div class="jun-title">${fn}<span class="jun-sub">エネルギー ${fd.energy}／12</span></div>
+      <div class="jun-life">たとえると：${fd.life}</div>
+      <div class="jun-key">${fd.key}</div>
+      <div class="jun-row"><span class="jun-tag jun-good">向くこと</span>${fd.good}</div>
+      <div class="jun-row"><span class="jun-tag jun-care">気をつけたい</span>${fd.care}</div>
+      ${juchoHit.length?`<div class="jun-link">算命学では「${fd.star}」。人体星図の${juchoHit.join("・")}にもある星なので、なじみのあるエネルギーの日。</div>`:`<div class="jun-link">算命学では「${fd.star}」にあたる。</div>`}
+      <div class="jun-cycle">${cycleBars}</div>
+      <div class="jun-foot">十二運は、日干（己）が今日の地支の中でどれくらい勢いを持つかを、人の一生（胎→絶）にたとえた12段階。棒の高さはエネルギー量（算命学の十二大従星の点数）で、強い＝吉、弱い＝凶ではなく、その日に合った力の使い方の目安として見ます。12日で一巡します。</div>
+    </div>
   `);
 
   // マヤ
@@ -716,20 +842,24 @@ function render(d){
     <div class="isou-box${data.sanmei.tenchu?" tenchu-on":""}">
       <div class="isou-head"><span class="isou-lbl">天中殺の日（戌亥天中殺 × 今日の日支 ${data.shichu.dsb.branch}）</span></div>
       ${data.sanmei.tenchu
-        ? `<div class="isou-name tenchu-name">★ 今日は天中殺の日</div>
+        ? `<div class="isou-name tenchu-name">★ 今日は天中殺の日<span class="rel-pt rel-minus">${data.sanmei.tenchuPt}</span></div>
            <div class="isou-desc">新しく始めることや大きな決断は控えめに。普段どおりを淡々と、守りと整えることに使うと◎。</div>`
         : `<div class="isou-none">今日は天中殺の日ではない</div>`}
       <div class="isou-foot">天中殺は、60の干支を10ずつに区切ったとき余る2つの地支。日柱が己巳なので「戌亥天中殺」で、日支が戌か亥になる日（12日に2日）が天中殺の日。天の後押しが届きにくいとされる。</div>
     </div>
     <div class="isou-box">
       <div class="isou-head">
-        <span class="isou-lbl">位相法（今日の${data.shichu.dsb.stem}${data.shichu.dsb.branch} × 日柱 己巳）</span>
+        <span class="isou-lbl">今日の干支の関係（今日の${data.shichu.dsb.stem}${data.shichu.dsb.branch} × 日柱 己巳）</span>
       </div>
-      ${data.sanmei.isou
-        ? `<div class="isou-name">${data.sanmei.isou.name}${data.sanmei.isou.detail?`<span class="isou-detail">（${data.sanmei.isou.detail}）</span>`:""}</div>
-           <div class="isou-desc">${data.sanmei.isou.desc}</div>`
+      ${data.sanmei.kanshi.length
+        ? data.sanmei.kanshi.map(x=>`<div class="rel-row">
+            <span class="rel-name ${x.pt>0?"rel-plus":"rel-minus"}">${x.name}<span class="rel-pt">${x.pt>0?"+":""}${x.pt}</span></span>
+            <span class="rel-desc">${x.detail?`（${x.detail}）`:""}${x.desc}</span>
+          </div>`).join('')
         : `<div class="isou-none">今日は日柱との特別な組み合わせはなし</div>`}
-      <div class="isou-foot">位相法は、2つの干支の天干どうし・地支どうしの関係を見る算命学の技法。ここでは自分を表す日柱と、その日の干支の組み合わせを見ています（律音・納音・大半会・天剋地冲・洩天地比）。</div>
+      <div class="isou-foot">位相法は、2つの干支の天干どうし・地支どうしの関係を見る算命学の技法。ここでは自分を表す日柱と、その日の干支の組み合わせを見ています。<br>
+      <b>点数のつけ方</b>：60点を基準に、地支の結びつき（支合・半会 +10）とぶつかり（冲 −15、刑・害 −8）、天干の干合（+8）で上下。天干と地支の両方がそろう組み合わせ（大半会 +20、洩天地比 +15、律音 +5、納音 −10、天剋地冲 −25）は、ばらの条件より優先して、重ねて数えません。天中殺の日は −15。十大主星と十二運は吉凶ではないので点数に入れていません。<br>
+      四柱推命と算命学は同じ干支から計算するので、この「干支の軸」の点数はここで一度だけ数えています。</div>
     </div>
   `);
 
